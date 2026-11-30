@@ -48,11 +48,13 @@ describe('dashboard schemas', () => {
       totalItems: 5,
       totalExpenseAmount: 120.5,
       totalIncomeAmount: 400,
+      netAmount: 279.5,
       byCurrency: {
         PLN: {
           totalItems: 5,
           totalExpenseAmount: 120.5,
           totalIncomeAmount: 400,
+          netAmount: 279.5,
         },
       },
     };
@@ -66,6 +68,7 @@ describe('dashboard schemas', () => {
       totalPnL: 5000,
       roiPercentage: 11.11,
       instrumentsCount: 4,
+      netAmount: 5000,
     };
     expect(DashboardInvestmentsSummarySchema.parse(investments)).toEqual(investments);
   });
@@ -77,6 +80,7 @@ describe('dashboard schemas', () => {
       totalFuelSpentPln: 900,
       totalMaintenanceSpentPln: 400,
       totalEquipmentSpentPln: 200,
+      netAmount: -1500,
     };
     expect(DashboardVehiclesSummarySchema.parse(vehicles)).toEqual(vehicles);
   });
@@ -86,6 +90,7 @@ describe('dashboard schemas', () => {
       totalCostPln: 800,
       totalEntries: 20,
       categoriesCount: 2,
+      netAmount: -800,
     };
     expect(DashboardSportsSummarySchema.parse(sports)).toEqual(sports);
   });
@@ -97,6 +102,7 @@ describe('dashboard schemas', () => {
         totalItems: 1,
         totalExpenseAmount: 50,
         totalIncomeAmount: 0,
+        netAmount: -50,
       },
       investments: {
         totalCurrentValue: 0,
@@ -104,6 +110,7 @@ describe('dashboard schemas', () => {
         totalPnL: 0,
         roiPercentage: 0,
         instrumentsCount: 0,
+        netAmount: 0,
       },
       vehicles: {
         totalVehicles: 0,
@@ -111,11 +118,13 @@ describe('dashboard schemas', () => {
         totalFuelSpentPln: 0,
         totalMaintenanceSpentPln: 0,
         totalEquipmentSpentPln: 0,
+        netAmount: 0,
       },
       sports: {
         totalCostPln: 0,
         totalEntries: 0,
         categoriesCount: 0,
+        netAmount: 0,
       },
       recentTransactions: [
         {

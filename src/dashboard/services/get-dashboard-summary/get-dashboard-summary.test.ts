@@ -90,6 +90,7 @@ describe('getDashboardSummary', () => {
         totalItems: 0,
         totalExpenseAmount: 0,
         totalIncomeAmount: 0,
+        netAmount: 0,
         byCurrency: {},
       },
       investments: {
@@ -98,6 +99,7 @@ describe('getDashboardSummary', () => {
         totalPnL: 0,
         roiPercentage: 0,
         instrumentsCount: 0,
+        netAmount: 0,
       },
       vehicles: {
         totalVehicles: 0,
@@ -105,11 +107,13 @@ describe('getDashboardSummary', () => {
         totalFuelSpentPln: 0,
         totalMaintenanceSpentPln: 0,
         totalEquipmentSpentPln: 0,
+        netAmount: 0,
       },
       sports: {
         totalCostPln: 0,
         totalEntries: 0,
         categoriesCount: 0,
+        netAmount: 0,
       },
       recentTransactions: [],
     });
@@ -227,11 +231,13 @@ describe('getDashboardSummary', () => {
         totalItems: 3,
         totalExpenseAmount: 150.5,
         totalIncomeAmount: 500,
+        netAmount: 349.5,
         byCurrency: {
           PLN: {
             totalItems: 3,
             totalExpenseAmount: 150.5,
             totalIncomeAmount: 500,
+            netAmount: 349.5,
           },
         },
       },
@@ -241,6 +247,7 @@ describe('getDashboardSummary', () => {
         totalPnL: 2000,
         roiPercentage: 20,
         instrumentsCount: 2,
+        netAmount: 2000,
       },
       vehicles: {
         totalVehicles: 2,
@@ -248,11 +255,13 @@ describe('getDashboardSummary', () => {
         totalFuelSpentPln: 1500,
         totalMaintenanceSpentPln: 800,
         totalEquipmentSpentPln: 200,
+        netAmount: -2500,
       },
       sports: {
         totalCostPln: 450,
         totalEntries: 6,
         categoriesCount: 3,
+        netAmount: -450,
       },
       recentTransactions: [mockTxItem],
     });
@@ -357,6 +366,8 @@ describe('getDashboardSummary', () => {
     // Total PLN expense = 100 + 222.22 = 322.22
     expect(result.transactions.totalExpenseAmount).toBe(322.22);
     expect(result.transactions.totalItems).toBe(2);
+    expect(result.transactions.netAmount).toBe(-322.22);
     expect(result.transactions.byCurrency?.EUR.totalExpenseAmount).toBe(50);
+    expect(result.transactions.byCurrency?.EUR.netAmount).toBe(-50);
   });
 });

@@ -1,9 +1,11 @@
 import {
   DashboardInvestmentsSummaryDTO,
+  DashboardSportsSummaryDTO,
   DashboardSummaryQuery,
   DashboardSummaryResponseDTO,
   DashboardTransactionCurrencyItemDTO,
   DashboardTransactionsSummaryDTO,
+  DashboardVehiclesSummaryDTO,
 } from '@dashboard/schema';
 import { getInvestmentSummary } from '@investment/services';
 import { getSportStats } from '@sports/services';
@@ -73,10 +75,13 @@ export const getDashboardSummary = async (
     const income = roundMoney(item.income?.totalAmount ?? 0);
     const itemsCount = item.totalItems ?? 0;
 
+    const currencyNetAmount = roundMoney(income - expense);
+
     byCurrency[curr] = {
       totalItems: itemsCount,
       totalExpenseAmount: expense,
       totalIncomeAmount: income,
+      netAmount: currencyNetAmount,
     };
 
     totalItems += itemsCount;
@@ -91,10 +96,13 @@ export const getDashboardSummary = async (
     }
   }
 
+  const transactionsNetAmount = roundMoney(totalIncomeAmount - totalExpenseAmount);
+
   const transactionsSummary: DashboardTransactionsSummaryDTO = {
     totalItems,
     totalExpenseAmount,
     totalIncomeAmount,
+    netAmount: transactionsNetAmount,
     byCurrency,
   };
 
@@ -130,20 +138,23 @@ export const getDashboardSummary = async (
     totalPnL,
     roiPercentage,
     instrumentsCount,
+    netAmount: totalPnL,
   };
 
-  const vehicles = {
+  const vehicles: DashboardVehiclesSummaryDTO = {
     totalVehicles: vehiclesSummary.summary.totalVehicles,
     totalSpentPln: vehiclesSummary.summary.totalSpentPln,
     totalFuelSpentPln: vehiclesSummary.summary.totalFuelSpentPln,
     totalMaintenanceSpentPln: vehiclesSummary.summary.totalMaintenanceSpentPln,
     totalEquipmentSpentPln: vehiclesSummary.summary.totalEquipmentSpentPln,
+    netAmount: roundMoney(-vehiclesSummary.summary.totalSpentPln),
   };
 
-  const sports = {
+  const sports: DashboardSportsSummaryDTO = {
     totalCostPln: sportStats.totalCostPln,
     totalEntries: sportStats.totalEntries,
     categoriesCount: sportStats.byCategory.length,
+    netAmount: roundMoney(-sportStats.totalCostPln),
   };
 
   return {

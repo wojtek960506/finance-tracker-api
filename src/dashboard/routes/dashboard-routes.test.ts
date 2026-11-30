@@ -45,11 +45,13 @@ describe('dashboard routes', async () => {
       totalItems: 142,
       totalExpenseAmount: 15840.5,
       totalIncomeAmount: 28400,
+      netAmount: 12559.5,
       byCurrency: {
         PLN: {
           totalItems: 130,
           totalExpenseAmount: 14200.5,
           totalIncomeAmount: 28400,
+          netAmount: 14199.5,
         },
       },
     },
@@ -59,6 +61,7 @@ describe('dashboard routes', async () => {
       totalPnL: 6200.75,
       roiPercentage: 12.92,
       instrumentsCount: 8,
+      netAmount: 6200.75,
     },
     vehicles: {
       totalVehicles: 2,
@@ -66,11 +69,13 @@ describe('dashboard routes', async () => {
       totalFuelSpentPln: 4820,
       totalMaintenanceSpentPln: 2980.2,
       totalEquipmentSpentPln: 650,
+      netAmount: -8450.2,
     },
     sports: {
       totalCostPln: 1820,
       totalEntries: 46,
       categoriesCount: 3,
+      netAmount: -1820,
     },
     recentTransactions: [],
   };

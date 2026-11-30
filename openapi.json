@@ -4823,12 +4823,16 @@
           },
           "totalIncomeAmount": {
             "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
           "totalItems",
           "totalExpenseAmount",
-          "totalIncomeAmount"
+          "totalIncomeAmount",
+          "netAmount"
         ]
       },
       "DashboardTransactionsSummaryInput": {
@@ -4845,6 +4849,9 @@
           "totalIncomeAmount": {
             "type": "number"
           },
+          "netAmount": {
+            "type": "number"
+          },
           "byCurrency": {
             "type": "object",
             "additionalProperties": {
@@ -4855,7 +4862,8 @@
         "required": [
           "totalItems",
           "totalExpenseAmount",
-          "totalIncomeAmount"
+          "totalIncomeAmount",
+          "netAmount"
         ]
       },
       "DashboardInvestmentsSummaryInput": {
@@ -4877,6 +4885,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -4884,7 +4895,8 @@
           "totalNetInvested",
           "totalPnL",
           "roiPercentage",
-          "instrumentsCount"
+          "instrumentsCount",
+          "netAmount"
         ]
       },
       "DashboardVehiclesSummaryInput": {
@@ -4906,6 +4918,9 @@
           },
           "totalEquipmentSpentPln": {
             "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -4913,7 +4928,8 @@
           "totalSpentPln",
           "totalFuelSpentPln",
           "totalMaintenanceSpentPln",
-          "totalEquipmentSpentPln"
+          "totalEquipmentSpentPln",
+          "netAmount"
         ]
       },
       "DashboardSportsSummaryInput": {
@@ -4931,12 +4947,16 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
           "totalCostPln",
           "totalEntries",
-          "categoriesCount"
+          "categoriesCount",
+          "netAmount"
         ]
       },
       "DashboardSummaryResponseInput": {
@@ -12814,12 +12834,16 @@
           },
           "totalIncomeAmount": {
             "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
           "totalItems",
           "totalExpenseAmount",
-          "totalIncomeAmount"
+          "totalIncomeAmount",
+          "netAmount"
         ],
         "additionalProperties": false
       },
@@ -12837,6 +12861,9 @@
           "totalIncomeAmount": {
             "type": "number"
           },
+          "netAmount": {
+            "type": "number"
+          },
           "byCurrency": {
             "type": "object",
             "additionalProperties": {
@@ -12847,7 +12874,8 @@
         "required": [
           "totalItems",
           "totalExpenseAmount",
-          "totalIncomeAmount"
+          "totalIncomeAmount",
+          "netAmount"
         ],
         "additionalProperties": false
       },
@@ -12870,6 +12898,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -12877,7 +12908,8 @@
           "totalNetInvested",
           "totalPnL",
           "roiPercentage",
-          "instrumentsCount"
+          "instrumentsCount",
+          "netAmount"
         ],
         "additionalProperties": false
       },
@@ -12900,6 +12932,9 @@
           },
           "totalEquipmentSpentPln": {
             "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -12907,7 +12942,8 @@
           "totalSpentPln",
           "totalFuelSpentPln",
           "totalMaintenanceSpentPln",
-          "totalEquipmentSpentPln"
+          "totalEquipmentSpentPln",
+          "netAmount"
         ],
         "additionalProperties": false
       },
@@ -12926,12 +12962,16 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "netAmount": {
+            "type": "number"
           }
         },
         "required": [
           "totalCostPln",
           "totalEntries",
-          "categoriesCount"
+          "categoriesCount",
+          "netAmount"
         ],
         "additionalProperties": false
       },

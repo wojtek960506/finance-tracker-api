@@ -12,12 +12,14 @@ export const DashboardTransactionCurrencyItemSchema = z.object({
   totalItems: z.number().int(),
   totalExpenseAmount: z.number(),
   totalIncomeAmount: z.number(),
+  netAmount: z.number(),
 });
 
 export const DashboardTransactionsSummarySchema = z.object({
   totalItems: z.number().int(),
   totalExpenseAmount: z.number(),
   totalIncomeAmount: z.number(),
+  netAmount: z.number(),
   byCurrency: z.record(z.string(), DashboardTransactionCurrencyItemSchema).optional(),
 });
 
@@ -27,6 +29,7 @@ export const DashboardInvestmentsSummarySchema = z.object({
   totalPnL: z.number(),
   roiPercentage: z.number(),
   instrumentsCount: z.number().int(),
+  netAmount: z.number(),
 });
 
 export const DashboardVehiclesSummarySchema = z.object({
@@ -35,12 +38,14 @@ export const DashboardVehiclesSummarySchema = z.object({
   totalFuelSpentPln: z.number(),
   totalMaintenanceSpentPln: z.number(),
   totalEquipmentSpentPln: z.number(),
+  netAmount: z.number(),
 });
 
 export const DashboardSportsSummarySchema = z.object({
   totalCostPln: z.number(),
   totalEntries: z.number().int(),
   categoriesCount: z.number().int(),
+  netAmount: z.number(),
 });
 
 export const DashboardSummaryResponseSchema = z.object({
