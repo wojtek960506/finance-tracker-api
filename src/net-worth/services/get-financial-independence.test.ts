@@ -391,4 +391,70 @@ describe('getFinancialIndependence service', () => {
       { id: catId2, name: 'Excluded By Name' },
     ]);
   });
+
+  it('uses completed months by default and clamps monthsCount to active history', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 12, 0, 0)); // Dec 17, 2026
+
+    try {
+      vi.mocked(namedResourceDb.findNamedResources).mockResolvedValue([]);
+      vi.mocked(netWorthServices.getNetWorth).mockResolvedValue({
+        baseCurrency: 'PLN',
+        netWorth: { total: 30000, liquidCash: 30000, investments: 0 },
+        byCurrency: {},
+        allocation: {},
+      });
+
+      // Earliest transaction is Sep 15, 2026 -> 3 completed months (Sep, Oct, Nov)
+      vi.mocked(TransactionModel.aggregate).mockResolvedValue([
+        {
+          _id: { currency: 'PLN', transactionType: 'expense', isExcludedCategory: false },
+          totalAmount: 9000,
+          minDate: new Date(2026, 8, 15),
+        },
+      ]);
+
+      const result = await getFinancialIndependence(userId, {
+        baseCurrency: 'PLN',
+        periodMonths: 12,
+      });
+
+      expect(new Date(result.period.startDate)).toEqual(new Date(2025, 11, 1));
+      expect(new Date(result.period.endDate)).toEqual(
+        new Date(2026, 11, 0, 23, 59, 59, 999),
+      );
+      expect(result.period.monthsCount).toBe(3);
+      expect(result.monthlyAverages.grossExpenses).toBe(3000); // 9000 / 3
+      expect(result.zeroIncomeBaseline.netWorthMonths).toBe(10); // 30000 / 3000
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('returns null horizons when user has no completed-month transactions', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 12, 0, 0));
+
+    try {
+      vi.mocked(namedResourceDb.findNamedResources).mockResolvedValue([]);
+      vi.mocked(netWorthServices.getNetWorth).mockResolvedValue({
+        baseCurrency: 'PLN',
+        netWorth: { total: 20000, liquidCash: 20000, investments: 0 },
+        byCurrency: {},
+        allocation: {},
+      });
+      vi.mocked(TransactionModel.aggregate).mockResolvedValue([]);
+
+      const result = await getFinancialIndependence(userId, {
+        baseCurrency: 'PLN',
+        periodMonths: 12,
+      });
+
+      expect(result.period.monthsCount).toBe(12);
+      expect(result.monthlyAverages.grossExpenses).toBe(0);
+      expect(result.zeroIncomeBaseline.netWorthMonths).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

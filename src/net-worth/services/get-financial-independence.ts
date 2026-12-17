@@ -31,17 +31,25 @@ export async function getFinancialIndependence(
 
   // 1. Resolve date window
   const periodMonths = query?.periodMonths ?? 12;
-  const endDate = query?.endDate ? new Date(query.endDate) : new Date();
+  const now = new Date();
+  const hasExplicitDates = Boolean(query?.startDate || query?.endDate);
+  const endDate = query?.endDate
+    ? new Date(query.endDate)
+    : hasExplicitDates
+      ? now
+      : new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
   const startDate = query?.startDate
     ? new Date(query.startDate)
-    : new Date(
-        endDate.getFullYear(),
-        endDate.getMonth() - periodMonths,
-        endDate.getDate(),
-      );
+    : hasExplicitDates
+      ? new Date(
+          endDate.getFullYear(),
+          endDate.getMonth() - periodMonths,
+          endDate.getDate(),
+        )
+      : new Date(now.getFullYear(), now.getMonth() - periodMonths, 1);
 
   let monthsCount = periodMonths;
-  if (query?.startDate || query?.endDate) {
+  if (hasExplicitDates) {
     const diffTime = Math.max(endDate.getTime() - startDate.getTime(), 1);
     const days = diffTime / (1000 * 60 * 60 * 24);
     monthsCount = Math.max(roundMoney(days / 30.4375, 2), 0.01);
@@ -95,6 +103,7 @@ export async function getFinancialIndependence(
         isExcludedCategory: boolean;
       };
       totalAmount: number;
+      minDate?: Date;
     }>([
       {
         $match: {
@@ -118,10 +127,26 @@ export async function getFinancialIndependence(
             },
           },
           totalAmount: { $sum: '$amount' },
+          minDate: { $min: '$date' },
         },
       },
     ]),
   ]);
+
+  if (!hasExplicitDates && transactionRows.length > 0) {
+    const minDates = transactionRows
+      .map((row) => (row.minDate ? new Date(row.minDate) : null))
+      .filter((d): d is Date => d !== null);
+
+    if (minDates.length > 0) {
+      const earliestDate = new Date(Math.min(...minDates.map((d) => d.getTime())));
+      const activeMonths =
+        (endDate.getFullYear() - earliestDate.getFullYear()) * 12 +
+        (endDate.getMonth() - earliestDate.getMonth()) +
+        1;
+      monthsCount = Math.min(periodMonths, Math.max(1, activeMonths));
+    }
+  }
 
   // Extract capital tiers
   const totalNetWorth = netWorthResult.netWorth.total;
