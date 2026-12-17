@@ -1,4 +1,5 @@
 import * as investmentServices from '@investment/services';
+import * as netWorthServices from '@net-worth/services';
 import * as sportsServices from '@sports/services';
 import * as vehiclesServices from '@vehicles/services';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,11 @@ import { getDashboardSummary } from './get-dashboard-summary';
 vi.mock('@transaction/services', () => ({
   getTransactionTotals: vi.fn(),
   getTransactions: vi.fn(),
+  resolveSystemCategoryId: vi.fn(),
+}));
+
+vi.mock('@net-worth/services', () => ({
+  getFinancialIndependence: vi.fn(),
 }));
 
 vi.mock('@investment/services', () => ({
@@ -34,12 +40,54 @@ vi.mock('@currency/services', async (importOriginal) => {
   };
 });
 
+const buildFinancialIndependenceMock = (
+  total = 0,
+  liquidCash = 0,
+  survivalMonths: number | null = null,
+) => ({
+  baseCurrency: 'PLN' as const,
+  period: {
+    startDate: '2025-10-23T00:00:00.000Z',
+    endDate: '2026-10-23T00:00:00.000Z',
+    monthsCount: 12,
+  },
+  netWorth: {
+    total,
+    liquidCash,
+    savings: 0,
+    liquidCapital: liquidCash,
+    lockedInvestments: total - liquidCash,
+  },
+  monthlyAverages: {
+    grossExpenses: survivalMonths ? 1000 : 0,
+    nonWorkIncome: 0,
+    workIncome: 0,
+    totalIncome: 0,
+    netBurnRate: survivalMonths ? 1000 : 0,
+  },
+  independence: {
+    netWorthMonths: survivalMonths,
+    liquidCapitalMonths: survivalMonths ? 3 : null,
+    liquidCashMonths: survivalMonths ? 3 : null,
+    isPerpetual: survivalMonths === null,
+  },
+  zeroIncomeBaseline: {
+    netWorthMonths: survivalMonths,
+    liquidCapitalMonths: survivalMonths ? 3 : null,
+    liquidCashMonths: survivalMonths ? 3 : null,
+  },
+  excludedCategories: [],
+});
+
 describe('getDashboardSummary', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
   it('aggregates data when all domains are empty', async () => {
+    vi.mocked(transactionServices.resolveSystemCategoryId).mockImplementation(
+      async (name) => `sys-${name}`,
+    );
     vi.mocked(transactionServices.getTransactionTotals).mockResolvedValue({
       overall: { totalItems: 0, expense: { totalItems: 0 }, income: { totalItems: 0 } },
       byCurrency: {},
@@ -78,14 +126,32 @@ describe('getDashboardSummary', () => {
       byYear: [],
       byMonth: [],
     });
+    vi.mocked(netWorthServices.getFinancialIndependence).mockResolvedValue(
+      buildFinancialIndependenceMock(),
+    );
 
     const result = await getDashboardSummary(USER_ID_STR, {
       baseCurrency: 'PLN',
       recentLimit: 10,
     });
 
+    expect(transactionServices.getTransactionTotals).toHaveBeenCalledWith(
+      { excludeCategoryIds: ['sys-myAccount', 'sys-exchange'] },
+      USER_ID_STR,
+    );
+    expect(netWorthServices.getFinancialIndependence).toHaveBeenCalledWith(USER_ID_STR, {
+      baseCurrency: 'PLN',
+      periodMonths: 12,
+    });
+
     expect(result).toEqual({
       baseCurrency: 'PLN',
+      netWorth: {
+        total: 0,
+        liquidCash: 0,
+        investments: 0,
+        survivalMonths: null,
+      },
       transactions: {
         totalItems: 0,
         totalExpenseAmount: 0,
@@ -120,6 +186,9 @@ describe('getDashboardSummary', () => {
   });
 
   it('correctly aggregates populated domain data with PLN baseCurrency', async () => {
+    vi.mocked(transactionServices.resolveSystemCategoryId).mockImplementation(
+      async (name) => `sys-${name}`,
+    );
     vi.mocked(transactionServices.getTransactionTotals).mockResolvedValue({
       overall: {
         totalItems: 3,
@@ -219,6 +288,9 @@ describe('getDashboardSummary', () => {
       byYear: [],
       byMonth: [],
     });
+    vi.mocked(netWorthServices.getFinancialIndependence).mockResolvedValue(
+      buildFinancialIndependenceMock(15000, 3000, 15),
+    );
 
     const result = await getDashboardSummary(USER_ID_STR, {
       baseCurrency: 'PLN',
@@ -227,6 +299,12 @@ describe('getDashboardSummary', () => {
 
     expect(result).toEqual({
       baseCurrency: 'PLN',
+      netWorth: {
+        total: 15000,
+        liquidCash: 3000,
+        investments: 12000,
+        survivalMonths: 15,
+      },
       transactions: {
         totalItems: 3,
         totalExpenseAmount: 150.5,
@@ -268,6 +346,9 @@ describe('getDashboardSummary', () => {
   });
 
   it('converts multi-currency transactions using exchange rates', async () => {
+    vi.mocked(transactionServices.resolveSystemCategoryId).mockImplementation(
+      async (name) => `sys-${name}`,
+    );
     vi.mocked(transactionServices.getTransactionTotals).mockResolvedValue({
       overall: {
         totalItems: 2,
@@ -355,6 +436,9 @@ describe('getDashboardSummary', () => {
       byYear: [],
       byMonth: [],
     });
+    vi.mocked(netWorthServices.getFinancialIndependence).mockResolvedValue(
+      buildFinancialIndependenceMock(),
+    );
 
     const result = await getDashboardSummary(USER_ID_STR, {
       baseCurrency: 'PLN',

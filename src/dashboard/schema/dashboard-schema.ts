@@ -8,6 +8,13 @@ export const DashboardSummaryQuerySchema = z.object({
   recentLimit: z.coerce.number().int().min(1).max(20).default(10),
 });
 
+export const DashboardNetWorthSummarySchema = z.object({
+  total: z.number(),
+  liquidCash: z.number(),
+  investments: z.number(),
+  survivalMonths: z.number().nullable(),
+});
+
 export const DashboardTransactionCurrencyItemSchema = z.object({
   totalItems: z.number().int(),
   totalExpenseAmount: z.number(),
@@ -50,6 +57,7 @@ export const DashboardSportsSummarySchema = z.object({
 
 export const DashboardSummaryResponseSchema = z.object({
   baseCurrency: CurrencyCodeSchema,
+  netWorth: DashboardNetWorthSummarySchema,
   transactions: DashboardTransactionsSummarySchema,
   investments: DashboardInvestmentsSummarySchema,
   vehicles: DashboardVehiclesSummarySchema,
@@ -58,6 +66,7 @@ export const DashboardSummaryResponseSchema = z.object({
 });
 
 export type DashboardSummaryQuery = z.infer<typeof DashboardSummaryQuerySchema>;
+export type DashboardNetWorthSummaryDTO = z.infer<typeof DashboardNetWorthSummarySchema>;
 export type DashboardTransactionCurrencyItemDTO = z.infer<
   typeof DashboardTransactionCurrencyItemSchema
 >;
@@ -71,6 +80,7 @@ export type DashboardVehiclesSummaryDTO = z.infer<typeof DashboardVehiclesSummar
 export type DashboardSportsSummaryDTO = z.infer<typeof DashboardSportsSummarySchema>;
 export type DashboardSummaryResponseDTO = {
   baseCurrency: CurrencyCode;
+  netWorth: DashboardNetWorthSummaryDTO;
   transactions: DashboardTransactionsSummaryDTO;
   investments: DashboardInvestmentsSummaryDTO;
   vehicles: DashboardVehiclesSummaryDTO;
@@ -78,6 +88,9 @@ export type DashboardSummaryResponseDTO = {
   recentTransactions: TransactionResponseDTO[];
 };
 
+z.globalRegistry.add(DashboardNetWorthSummarySchema, {
+  id: 'DashboardNetWorthSummary',
+});
 z.globalRegistry.add(DashboardTransactionCurrencyItemSchema, {
   id: 'DashboardTransactionCurrencyItem',
 });

@@ -4810,6 +4810,36 @@
           "insertedCount"
         ]
       },
+      "DashboardNetWorthSummaryInput": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "liquidCash": {
+            "type": "number"
+          },
+          "investments": {
+            "type": "number"
+          },
+          "survivalMonths": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "liquidCash",
+          "investments",
+          "survivalMonths"
+        ]
+      },
       "DashboardTransactionCurrencyItemInput": {
         "type": "object",
         "properties": {
@@ -5003,6 +5033,9 @@
               "EGP"
             ]
           },
+          "netWorth": {
+            "$ref": "#/components/schemas/DashboardNetWorthSummaryInput"
+          },
           "transactions": {
             "$ref": "#/components/schemas/DashboardTransactionsSummaryInput"
           },
@@ -5024,6 +5057,7 @@
         },
         "required": [
           "baseCurrency",
+          "netWorth",
           "transactions",
           "investments",
           "vehicles",
@@ -12821,6 +12855,37 @@
         ],
         "additionalProperties": false
       },
+      "DashboardNetWorthSummary": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "liquidCash": {
+            "type": "number"
+          },
+          "investments": {
+            "type": "number"
+          },
+          "survivalMonths": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "liquidCash",
+          "investments",
+          "survivalMonths"
+        ],
+        "additionalProperties": false
+      },
       "DashboardTransactionCurrencyItem": {
         "type": "object",
         "properties": {
@@ -13019,6 +13084,9 @@
               "EGP"
             ]
           },
+          "netWorth": {
+            "$ref": "#/components/schemas/DashboardNetWorthSummary"
+          },
           "transactions": {
             "$ref": "#/components/schemas/DashboardTransactionsSummary"
           },
@@ -13040,6 +13108,7 @@
         },
         "required": [
           "baseCurrency",
+          "netWorth",
           "transactions",
           "investments",
           "vehicles",

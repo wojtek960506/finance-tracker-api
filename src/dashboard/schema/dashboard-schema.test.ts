@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DashboardInvestmentsSummarySchema,
+  DashboardNetWorthSummarySchema,
   DashboardSportsSummarySchema,
   DashboardSummaryQuerySchema,
   DashboardSummaryResponseSchema,
@@ -41,6 +42,26 @@ describe('dashboard schemas', () => {
         recentLimit: 25,
       }),
     ).toThrow();
+  });
+
+  it('validates netWorth summary schema with numeric and null survivalMonths', () => {
+    const netWorth = {
+      total: 142500,
+      liquidCash: 88299.25,
+      investments: 54200.75,
+      survivalMonths: 28.5,
+    };
+    expect(DashboardNetWorthSummarySchema.parse(netWorth)).toEqual(netWorth);
+
+    const netWorthNullSurvival = {
+      total: 0,
+      liquidCash: 0,
+      investments: 0,
+      survivalMonths: null,
+    };
+    expect(DashboardNetWorthSummarySchema.parse(netWorthNullSurvival)).toEqual(
+      netWorthNullSurvival,
+    );
   });
 
   it('validates transactions summary schema', () => {
@@ -98,6 +119,12 @@ describe('dashboard schemas', () => {
   it('validates complete dashboard summary response schema', () => {
     const response = {
       baseCurrency: 'PLN' as const,
+      netWorth: {
+        total: 1000,
+        liquidCash: 1000,
+        investments: 0,
+        survivalMonths: 20,
+      },
       transactions: {
         totalItems: 1,
         totalExpenseAmount: 50,

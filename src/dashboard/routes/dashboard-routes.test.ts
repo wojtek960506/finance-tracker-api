@@ -41,6 +41,12 @@ describe('dashboard routes', async () => {
 
   const mockResponse = {
     baseCurrency: 'PLN' as const,
+    netWorth: {
+      total: 142500,
+      liquidCash: 88299.25,
+      investments: 54200.75,
+      survivalMonths: 28.5,
+    },
     transactions: {
       totalItems: 142,
       totalExpenseAmount: 15840.5,

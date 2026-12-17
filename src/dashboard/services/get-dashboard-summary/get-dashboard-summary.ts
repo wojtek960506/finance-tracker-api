@@ -1,5 +1,6 @@
 import {
   DashboardInvestmentsSummaryDTO,
+  DashboardNetWorthSummaryDTO,
   DashboardSportsSummaryDTO,
   DashboardSummaryQuery,
   DashboardSummaryResponseDTO,
@@ -8,6 +9,7 @@ import {
   DashboardVehiclesSummaryDTO,
 } from '@dashboard/schema';
 import { getInvestmentSummary } from '@investment/services';
+import { getFinancialIndependence } from '@net-worth/services';
 import { getSportStats } from '@sports/services';
 import { getVehiclesSummary } from '@vehicles/services';
 
@@ -18,7 +20,11 @@ import {
   roundMoney,
   USD_CURRENCY_CODE,
 } from '@currency/services';
-import { getTransactions, getTransactionTotals } from '@transaction/services';
+import {
+  getTransactions,
+  getTransactionTotals,
+  resolveSystemCategoryId,
+} from '@transaction/services';
 
 export const getDashboardSummary = async (
   userId: string,
@@ -33,8 +39,12 @@ export const getDashboardSummary = async (
     investmentSummary,
     vehiclesSummary,
     sportStats,
+    financialIndependence,
   ] = await Promise.all([
-    getTransactionTotals({}, userId),
+    Promise.all([
+      resolveSystemCategoryId('myAccount'),
+      resolveSystemCategoryId('exchange'),
+    ]).then((excludeCategoryIds) => getTransactionTotals({ excludeCategoryIds }, userId)),
     getTransactions(
       {
         page: 1,
@@ -47,6 +57,7 @@ export const getDashboardSummary = async (
     getInvestmentSummary(userId, { baseCurrency }),
     getVehiclesSummary(userId),
     getSportStats(userId),
+    getFinancialIndependence(userId, { baseCurrency, periodMonths: 12 }),
   ]);
 
   const totalsByCurrency = transactionsTotals.byCurrency ?? {};
@@ -157,8 +168,18 @@ export const getDashboardSummary = async (
     netAmount: roundMoney(-sportStats.totalCostPln),
   };
 
+  const netWorthTotal = financialIndependence.netWorth.total;
+  const netWorthLiquidCash = financialIndependence.netWorth.liquidCash;
+  const netWorth: DashboardNetWorthSummaryDTO = {
+    total: netWorthTotal,
+    liquidCash: netWorthLiquidCash,
+    investments: roundMoney(netWorthTotal - netWorthLiquidCash),
+    survivalMonths: financialIndependence.zeroIncomeBaseline.netWorthMonths,
+  };
+
   return {
     baseCurrency: baseCurrency as CurrencyCode,
+    netWorth,
     transactions: transactionsSummary,
     investments,
     vehicles,
