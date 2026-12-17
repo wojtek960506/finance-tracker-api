@@ -25,6 +25,7 @@ const {
   transactionRoutesMock,
   investmentRoutesMock,
   netWorthRoutesMock,
+  dashboardRoutesMock,
   vehicleRoutesMock,
   sportRoutesMock,
   currencyRoutesMock,
@@ -64,6 +65,7 @@ const {
     transactionRoutesMock: vi.fn(),
     investmentRoutesMock: vi.fn(),
     netWorthRoutesMock: vi.fn(),
+    dashboardRoutesMock: vi.fn(),
     vehicleRoutesMock: vi.fn(),
     sportRoutesMock: vi.fn(),
     cookiePluginMock: vi.fn(),
@@ -101,6 +103,7 @@ vi.mock('@currency/routes', () => ({ currencyRoutes: currencyRoutesMock }));
 vi.mock('@transaction/routes', () => ({ transactionRoutes: transactionRoutesMock }));
 vi.mock('@investment/routes', () => ({ investmentRoutes: investmentRoutesMock }));
 vi.mock('@net-worth/routes', () => ({ netWorthRoutes: netWorthRoutesMock }));
+vi.mock('@dashboard/routes', () => ({ dashboardRoutes: dashboardRoutesMock }));
 vi.mock('@vehicles/routes', () => ({ vehicleRoutes: vehicleRoutesMock }));
 vi.mock('@sports/routes', () => ({ sportRoutes: sportRoutesMock }));
 
@@ -158,6 +161,9 @@ describe('app bootstrap', () => {
     });
     expect(appMock.register).toHaveBeenCalledWith(netWorthRoutesMock, {
       prefix: '/api/net-worth',
+    });
+    expect(appMock.register).toHaveBeenCalledWith(dashboardRoutesMock, {
+      prefix: '/api/dashboard',
     });
     expect(appMock.register).toHaveBeenCalledWith(vehicleRoutesMock, {
       prefix: '/api/vehicles',
