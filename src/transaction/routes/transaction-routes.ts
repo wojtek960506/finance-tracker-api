@@ -26,8 +26,6 @@ import {
   TransactionExchangeResponseDTO,
   TransactionExchangeResponseSchema,
   TransactionExchangeSchema,
-  TransactionFiltersQuery,
-  TransactionFiltersQuerySchema,
   TransactionInvestmentDTO,
   TransactionInvestmentResponseDTO,
   TransactionInvestmentResponseSchema,
@@ -42,6 +40,8 @@ import {
   TransactionStandardSchema,
   TransactionStatisticsQuery,
   TransactionStatisticsQuerySchema,
+  TransactionTotalsQuery,
+  TransactionTotalsQuerySchema,
   TransactionTransferDTO,
   TransactionTransferResponseDTO,
   TransactionTransferResponseSchema,
@@ -114,6 +114,7 @@ export async function transactionRoutes(
     averageAmount: z.number(),
     maxAmount: z.number(),
     minAmount: z.number(),
+    normalizedTotalAmount: z.number().optional(),
   });
 
   const TransactionTotalsByCurrencySchema = z.object({
@@ -124,8 +125,15 @@ export async function transactionRoutes(
 
   const TransactionTotalsOverallSchema = z.object({
     totalItems: z.number(),
-    expense: z.object({ totalItems: z.number() }),
-    income: z.object({ totalItems: z.number() }),
+    expense: z.object({
+      totalItems: z.number(),
+      normalizedTotalAmount: z.number().optional(),
+    }),
+    income: z.object({
+      totalItems: z.number(),
+      normalizedTotalAmount: z.number().optional(),
+    }),
+    normalizedBaseCurrency: z.string().optional(),
   });
 
   const TransactionTotalsResponseSchema = z.object({
@@ -238,7 +246,7 @@ export async function transactionRoutes(
   );
 
   app.get<{
-    Querystring: TransactionFiltersQuery;
+    Querystring: TransactionTotalsQuery;
     Reply: TransactionTotalsResponse;
   }>(
     '/totals',
@@ -248,7 +256,7 @@ export async function transactionRoutes(
         tags: ['Transactions'],
         summary: 'Get transaction totals',
         description: 'Return totals grouped by currency and transaction type.',
-        querystring: TransactionFiltersQuerySchema,
+        querystring: TransactionTotalsQuerySchema,
         response: {
           200: TransactionTotalsResponseSchema,
         },

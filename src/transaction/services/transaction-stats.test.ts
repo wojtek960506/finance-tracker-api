@@ -601,6 +601,113 @@ describe('transaction-stats services', () => {
         byCurrency: PARSED_TOTALS_BY_CURRENCY,
       });
     });
+
+    it('calculates normalized totals when baseCurrency is valid and rates exist', async () => {
+      (findTransactionTotalsByCurrency as Mock).mockResolvedValue([
+        {
+          _id: { currency: 'EUR', transactionType: 'income' },
+          totalAmount: 100,
+          totalItems: 2,
+          averageAmount: 50,
+          maxAmount: 60,
+          minAmount: 40,
+        },
+        {
+          _id: { currency: 'USD', transactionType: 'expense' },
+          totalAmount: 50,
+          totalItems: 1,
+          averageAmount: 50,
+          maxAmount: 50,
+          minAmount: 50,
+        },
+      ]);
+      (findTransactionTotalsOverall as Mock).mockResolvedValue([
+        { totalItems: 2, _id: { transactionType: 'income' } },
+        { totalItems: 1, _id: { transactionType: 'expense' } },
+      ]);
+      (getEnv as Mock).mockReturnValue({ currencyFreaksApiKey: 'cf_key' });
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          date: '2026-07-08 00:00:00+00',
+          base: 'USD',
+          rates: {
+            EUR: '0.877116',
+            PLN: '3.7731',
+          },
+        }),
+      } as Response);
+
+      const result = await getTransactionTotals(
+        { baseCurrency: 'PLN' },
+        randomObjectIdString(),
+      );
+
+      expect(global.fetch).toHaveBeenCalledOnce();
+      expect(result).toEqual({
+        overall: {
+          totalItems: 3,
+          normalizedBaseCurrency: 'PLN',
+          income: { totalItems: 2, normalizedTotalAmount: 430.17 },
+          expense: { totalItems: 1, normalizedTotalAmount: 188.66 },
+        },
+        byCurrency: {
+          EUR: {
+            totalItems: 2,
+            income: {
+              totalAmount: 100,
+              totalItems: 2,
+              averageAmount: 50,
+              maxAmount: 60,
+              minAmount: 40,
+              normalizedTotalAmount: 430.17,
+            },
+            expense: {
+              totalAmount: 0,
+              totalItems: 0,
+              averageAmount: 0,
+              maxAmount: 0,
+              minAmount: 0,
+            },
+          },
+          USD: {
+            totalItems: 1,
+            income: {
+              totalAmount: 0,
+              totalItems: 0,
+              averageAmount: 0,
+              maxAmount: 0,
+              minAmount: 0,
+            },
+            expense: {
+              totalAmount: 50,
+              totalItems: 1,
+              averageAmount: 50,
+              maxAmount: 50,
+              minAmount: 50,
+              normalizedTotalAmount: 188.66,
+            },
+          },
+        },
+      });
+    });
+
+    it('omits normalized totals when baseCurrency is invalid', async () => {
+      (findTransactionTotalsByCurrency as Mock).mockResolvedValue(TOTALS_BY_CURRENCY);
+      (findTransactionTotalsOverall as Mock).mockResolvedValue(TOTALS_OVERALL);
+      global.fetch = vi.fn();
+
+      const result = await getTransactionTotals(
+        { baseCurrency: 'INVALID' },
+        randomObjectIdString(),
+      );
+
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        overall: PARSED_TOTALS_OVERALL,
+        byCurrency: PARSED_TOTALS_BY_CURRENCY,
+      });
+    });
   });
 
   describe('parseTotalsResult', () => {

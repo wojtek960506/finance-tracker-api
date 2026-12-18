@@ -18048,6 +18048,14 @@
             "in": "query",
             "name": "currency",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "baseCurrency",
+            "required": true
           }
         ],
         "responses": {
@@ -18083,6 +18091,9 @@
                               },
                               "minAmount": {
                                 "type": "number"
+                              },
+                              "normalizedTotalAmount": {
+                                "type": "number"
                               }
                             },
                             "required": [
@@ -18110,6 +18121,9 @@
                                 "type": "number"
                               },
                               "minAmount": {
+                                "type": "number"
+                              },
+                              "normalizedTotalAmount": {
                                 "type": "number"
                               }
                             },
@@ -18142,6 +18156,9 @@
                           "properties": {
                             "totalItems": {
                               "type": "number"
+                            },
+                            "normalizedTotalAmount": {
+                              "type": "number"
                             }
                           },
                           "required": [
@@ -18154,12 +18171,18 @@
                           "properties": {
                             "totalItems": {
                               "type": "number"
+                            },
+                            "normalizedTotalAmount": {
+                              "type": "number"
                             }
                           },
                           "required": [
                             "totalItems"
                           ],
                           "additionalProperties": false
+                        },
+                        "normalizedBaseCurrency": {
+                          "type": "string"
                         }
                       },
                       "required": [

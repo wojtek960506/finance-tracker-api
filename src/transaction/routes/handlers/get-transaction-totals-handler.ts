@@ -1,11 +1,11 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 
 import { AuthenticatedRequest } from '@shared/http';
-import { TransactionFiltersQuery } from '@transaction/schema';
+import { TransactionTotalsQuery } from '@transaction/schema';
 import { getTransactionTotals } from '@transaction/services';
 
 export async function getTransactionTotalsHandler(
-  req: FastifyRequest<{ Querystring: TransactionFiltersQuery }>,
+  req: FastifyRequest<{ Querystring: TransactionTotalsQuery }>,
   res: FastifyReply,
 ) {
   const userId = (req as AuthenticatedRequest).userId;
