@@ -280,6 +280,22 @@ describe('transaction routes', async () => {
     expect(response.json()).toEqual(mockedResult);
   });
 
+  it("should pass normalized baseCurrency to getTransactionTotals - 'GET /totals'", async () => {
+    vi.spyOn(serviceT, 'getTransactionTotals').mockResolvedValue(totalsResult as any);
+    const response = await app.inject({
+      method: 'GET',
+      url: '/totals',
+      query: { baseCurrency: ' pln ' },
+    });
+
+    expect(serviceT.getTransactionTotals).toHaveBeenCalledOnce();
+    expect(serviceT.getTransactionTotals).toHaveBeenCalledWith(
+      { baseCurrency: 'PLN' },
+      USER_ID_STR,
+    );
+    expect(response.statusCode).toBe(200);
+  });
+
   it("should get account balance statistics - 'GET /statistics/accounts'", async () => {
     vi.spyOn(serviceT, 'getAccountStatistics').mockResolvedValue(
       accountStatisticsResult as any,
@@ -434,6 +450,22 @@ describe('transaction routes', async () => {
     expect(serviceT[serviceName]).toHaveBeenCalledWith(T_ID, USER_ID_STR, body);
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual(mockedResult);
+  });
+
+  it("should pass normalized baseCurrency to getTransactionTotals - 'GET /totals'", async () => {
+    vi.spyOn(serviceT, 'getTransactionTotals').mockResolvedValue(totalsResult as any);
+    const response = await app.inject({
+      method: 'GET',
+      url: '/totals',
+      query: { baseCurrency: ' pln ' },
+    });
+
+    expect(serviceT.getTransactionTotals).toHaveBeenCalledOnce();
+    expect(serviceT.getTransactionTotals).toHaveBeenCalledWith(
+      { baseCurrency: 'PLN' },
+      USER_ID_STR,
+    );
+    expect(response.statusCode).toBe(200);
   });
 
   it("should delete transaction - 'DELETE /:id'", async () => {

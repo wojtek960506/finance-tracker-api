@@ -4,6 +4,7 @@ export type TransactionSubcategoryTotals = {
   averageAmount: number;
   maxAmount: number;
   minAmount: number;
+  normalizedTotalAmount?: number;
 };
 
 export type TransactionTotalsByCurrency = {
@@ -25,8 +26,9 @@ export type TransactionTotalsOverallObjDb = { totalItems: number } & {
 
 export type TransactionTotalsOverall = {
   totalItems: number;
-  expense: { totalItems: number };
-  income: { totalItems: number };
+  expense: { totalItems: number; normalizedTotalAmount?: number };
+  income: { totalItems: number; normalizedTotalAmount?: number };
+  normalizedBaseCurrency?: string;
 };
 
 export type TransactionTotalsResponse = {

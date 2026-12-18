@@ -55,6 +55,17 @@ export const TransactionStatisticsQuerySchema = TransactionCommonQuerySchema.ext
   currency: CurrencyCodeSchema,
 });
 
+const baseCurrencyField = z.preprocess((value) => {
+  if (value == null) return undefined;
+
+  const trimmed = String(value).trim().toUpperCase();
+  return trimmed.length > 0 ? trimmed : undefined;
+}, z.string().optional());
+
+export const TransactionTotalsQuerySchema = TransactionFiltersQuerySchema.extend({
+  baseCurrency: baseCurrencyField,
+});
+
 export const TransactionAccountStatisticsQuerySchema = TransactionFiltersQuerySchema.pick(
   {
     startDate: true,
@@ -63,16 +74,12 @@ export const TransactionAccountStatisticsQuerySchema = TransactionFiltersQuerySc
     currency: true,
   },
 ).extend({
-  baseCurrency: z.preprocess((value) => {
-    if (value == null) return undefined;
-
-    const trimmed = String(value).trim().toUpperCase();
-    return trimmed.length > 0 ? trimmed : undefined;
-  }, z.string().optional()),
+  baseCurrency: baseCurrencyField,
 });
 
 export type TransactionQuery = z.infer<typeof TransactionQuerySchema>;
 export type TransactionFiltersQuery = z.infer<typeof TransactionFiltersQuerySchema>;
+export type TransactionTotalsQuery = z.infer<typeof TransactionTotalsQuerySchema>;
 export type TrashTransactionQuery = z.infer<typeof TrashTransactionQuerySchema>;
 export type TransactionStatisticsQuery = z.infer<typeof TransactionStatisticsQuerySchema>;
 export type TransactionAccountStatisticsQuery = z.infer<
