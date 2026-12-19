@@ -20,6 +20,10 @@ import {
   TransactionAccountStatisticsQuerySchema,
   TransactionBulkCreateDTO,
   TransactionBulkCreateSchema,
+  TransactionDescriptionsQuery,
+  TransactionDescriptionsQuerySchema,
+  TransactionDescriptionsResponse,
+  TransactionDescriptionsResponseSchema,
   TransactionDetailsResponseDTO,
   TransactionDetailsResponseSchema,
   TransactionExchangeDTO,
@@ -68,6 +72,7 @@ import {
   emptyTrashHandler,
   exportTransacionsHandler,
   getAccountStatisticsHandler,
+  getTransactionDescriptionsHandler,
   getTransactionHandler,
   getTransactionsHandler,
   getTransactionStatisticsHandler,
@@ -199,6 +204,27 @@ export async function transactionRoutes(
       },
     },
     getTransactionsHandler,
+  );
+
+  app.get<{
+    Querystring: TransactionDescriptionsQuery;
+    Reply: TransactionDescriptionsResponse;
+  }>(
+    '/descriptions',
+    {
+      preHandler: [authorizeAccessToken()],
+      schema: {
+        tags: ['Transactions'],
+        summary: 'Get transaction descriptions',
+        description:
+          'Return distinct transaction descriptions ordered by frequency and recency.',
+        querystring: TransactionDescriptionsQuerySchema,
+        response: {
+          200: TransactionDescriptionsResponseSchema,
+        },
+      },
+    },
+    getTransactionDescriptionsHandler,
   );
 
   app.get<{

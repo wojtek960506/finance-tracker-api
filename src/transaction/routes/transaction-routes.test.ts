@@ -468,6 +468,59 @@ describe('transaction routes', async () => {
     expect(response.statusCode).toBe(200);
   });
 
+  it("returns descriptions with default query - 'GET /descriptions'", async () => {
+    const descriptionsResult = [
+      {
+        description: 'Coffee',
+        categoryId: FOOD_CATEGORY_ID_STR,
+        transactionType: 'expense' as const,
+      },
+    ];
+    vi.spyOn(serviceT, 'getTransactionDescriptions').mockResolvedValue(
+      descriptionsResult,
+    );
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/descriptions',
+    });
+
+    expect(serviceT.getTransactionDescriptions).toHaveBeenCalledOnce();
+    expect(serviceT.getTransactionDescriptions).toHaveBeenCalledWith(
+      { days: 30, limit: 100 },
+      USER_ID_STR,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual(descriptionsResult);
+  });
+
+  it("passes custom days and limit - 'GET /descriptions'", async () => {
+    vi.spyOn(serviceT, 'getTransactionDescriptions').mockResolvedValue([]);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/descriptions',
+      query: { days: '90', limit: '250' },
+    });
+
+    expect(serviceT.getTransactionDescriptions).toHaveBeenCalledWith(
+      { days: 90, limit: 250 },
+      USER_ID_STR,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual([]);
+  });
+
+  it("should validate days and limit bounds - 'GET /descriptions'", async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/descriptions',
+      query: { days: '0', limit: '501' },
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+
   it("should delete transaction - 'DELETE /:id'", async () => {
     vi.spyOn(serviceT, 'deleteTransaction').mockResolvedValue(updateManyResult as any);
     const response = await app.inject({ method: 'DELETE', url: `/${T_ID}` });

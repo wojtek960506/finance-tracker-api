@@ -77,6 +77,11 @@ export const TransactionAccountStatisticsQuerySchema = TransactionFiltersQuerySc
   baseCurrency: baseCurrencyField,
 });
 
+export const TransactionDescriptionsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(30),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+});
+
 export type TransactionQuery = z.infer<typeof TransactionQuerySchema>;
 export type TransactionFiltersQuery = z.infer<typeof TransactionFiltersQuerySchema>;
 export type TransactionTotalsQuery = z.infer<typeof TransactionTotalsQuerySchema>;
@@ -84,4 +89,7 @@ export type TrashTransactionQuery = z.infer<typeof TrashTransactionQuerySchema>;
 export type TransactionStatisticsQuery = z.infer<typeof TransactionStatisticsQuerySchema>;
 export type TransactionAccountStatisticsQuery = z.infer<
   typeof TransactionAccountStatisticsQuerySchema
+>;
+export type TransactionDescriptionsQuery = z.infer<
+  typeof TransactionDescriptionsQuerySchema
 >;
