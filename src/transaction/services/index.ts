@@ -12,6 +12,7 @@ export * from './export-transactions';
 export * from './get-account-statistics';
 export * from './get-next-source-index';
 export * from './get-transaction';
+export * from './get-transaction-descriptions';
 export * from './get-transaction-statistics';
 export * from './get-transaction-totals';
 export * from './get-transactions';

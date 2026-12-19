@@ -350,9 +350,28 @@ export type TransactionsResponseDTO = z.infer<typeof TransactionsResponseSchema>
 export type TrashedTransactionsResponseDTO = z.infer<
   typeof TrashedTransactionsResponseSchema
 >;
+export const TransactionDescriptionSuggestionSchema = z.object({
+  description: z.string(),
+  categoryId: z.string().nullable().optional(),
+  transactionType: z
+    .enum([...TRANSACTION_TYPES])
+    .nullable()
+    .optional(),
+});
+
+export const TransactionDescriptionsResponseSchema = z.array(
+  TransactionDescriptionSuggestionSchema,
+);
+
 export type TestTransactionsCreateDTO = z.infer<typeof TestTransactionsCreateSchema>;
 export type TestTransactionsCreateResponse = z.infer<
   typeof TestTransactionsCreateResponseSchema
+>;
+export type TransactionDescriptionSuggestion = z.infer<
+  typeof TransactionDescriptionSuggestionSchema
+>;
+export type TransactionDescriptionsResponse = z.infer<
+  typeof TransactionDescriptionsResponseSchema
 >;
 
 z.globalRegistry.add(TransactionStandardSchema, { id: 'TransactionStandard' });
@@ -426,4 +445,10 @@ z.globalRegistry.add(TrashedTransactionsResponseSchema, {
 z.globalRegistry.add(TestTransactionsCreateSchema, { id: 'TestTransactionsCreate' });
 z.globalRegistry.add(TestTransactionsCreateResponseSchema, {
   id: 'TestTransactionsCreateResponse',
+});
+z.globalRegistry.add(TransactionDescriptionSuggestionSchema, {
+  id: 'TransactionDescriptionSuggestion',
+});
+z.globalRegistry.add(TransactionDescriptionsResponseSchema, {
+  id: 'TransactionDescriptionsResponse',
 });

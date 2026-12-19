@@ -4810,6 +4810,47 @@
           "insertedCount"
         ]
       },
+      "TransactionDescriptionSuggestionInput": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expense",
+                  "income"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
+      "TransactionDescriptionsResponseInput": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/TransactionDescriptionSuggestionInput"
+        }
+      },
       "DashboardNetWorthSummaryInput": {
         "type": "object",
         "properties": {
@@ -12855,6 +12896,48 @@
         ],
         "additionalProperties": false
       },
+      "TransactionDescriptionSuggestion": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expense",
+                  "income"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "TransactionDescriptionsResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/TransactionDescriptionSuggestion"
+        }
+      },
       "DashboardNetWorthSummary": {
         "type": "object",
         "properties": {
@@ -17425,6 +17508,51 @@
                     "modifiedCount"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transactions/descriptions": {
+      "get": {
+        "summary": "Get transaction descriptions",
+        "tags": [
+          "Transactions"
+        ],
+        "description": "Return distinct transaction descriptions ordered by frequency and recency.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 30,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "in": "query",
+            "name": "days",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 100,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionDescriptionsResponse"
                 }
               }
             }

@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { afterEach, describe, expect, it, Mock, vi } from 'vitest';
 
 import {
@@ -42,6 +43,7 @@ import {
   findTransactionsCount,
 } from './find-transactions/find-transactions';
 import { streamTransactions } from './stream-transactions/stream-transactions';
+import { findTransactionDescriptions } from './find-transaction-descriptions';
 import { findTransactionResourceIds } from './find-transaction-resource-ids';
 import { loadTransactionWithReference } from './load-transaction-with-reference';
 
@@ -461,6 +463,43 @@ describe('transaction-find-db', () => {
       expect(mockQuery.sort).toHaveBeenCalledWith({ sourceIndex: 1 });
       expect(mockQuery.cursor).toHaveBeenCalledOnce();
       expect(result).toEqual(mockResult);
+    });
+  });
+
+  describe('findTransactionDescriptions', () => {
+    it('runs aggregation pipeline with ownerId, startDate, and limit', async () => {
+      const startDate = new Date('2026-11-19T00:00:00.000Z');
+      const mockResults = [
+        {
+          description: 'Coffee',
+          categoryId: FOOD_CATEGORY_ID_STR,
+          transactionType: TRANSACTION_TYPE_EXPENSE,
+        },
+      ];
+      (TransactionModel.aggregate as Mock).mockResolvedValue(mockResults);
+
+      const result = await findTransactionDescriptions({
+        ownerId: USER_ID_STR,
+        startDate,
+        limit: 50,
+      });
+
+      expect(TransactionModel.aggregate).toHaveBeenCalledOnce();
+      const pipeline = (TransactionModel.aggregate as Mock).mock.calls[0][0];
+      expect(pipeline[0]).toEqual({
+        $match: {
+          ownerId: new Types.ObjectId(USER_ID_STR),
+          deletion: null,
+          date: { $gte: startDate },
+          description: { $type: 'string' },
+          $or: [
+            { kind: { $nin: ['transfer', 'exchange'] } },
+            { transactionType: 'expense' },
+          ],
+        },
+      });
+      expect(pipeline).toContainEqual({ $limit: 50 });
+      expect(result).toEqual(mockResults);
     });
   });
 });
